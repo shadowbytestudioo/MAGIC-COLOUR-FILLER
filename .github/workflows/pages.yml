@@ -21,26 +21,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-
-      - name: Install dependencies
-        run: npm install --legacy-peer-deps
-
-      - name: Build single-file site for GitHub Pages
+      - name: Prepare static site for GitHub Pages
         run: |
-          npm run build
-          node scripts/build-single-html.mjs
+          if [ ! -f standalone/index.html ]; then
+            echo "Error: standalone/index.html is missing."
+            exit 1
+          fi
           rm -rf gh-pages-out
           mkdir -p gh-pages-out
           cp standalone/index.html gh-pages-out/index.html
-          cp public/icon.svg gh-pages-out/icon.svg
-          cp public/apple-touch-icon.png gh-pages-out/apple-touch-icon.png
-          cp public/pwa-192x192.png gh-pages-out/pwa-192x192.png
-          cp public/pwa-512x512.png gh-pages-out/pwa-512x512.png
-          cp public/pwa-maskable-512x512.png gh-pages-out/pwa-maskable-512x512.png
+          for f in icon.svg apple-touch-icon.png pwa-192x192.png pwa-512x512.png pwa-maskable-512x512.png; do
+            if [ -f "public/$f" ]; then
+              cp "public/$f" "gh-pages-out/$f"
+            fi
+          done
           touch gh-pages-out/.nojekyll
 
       - name: Upload Pages artifact
