@@ -2,7 +2,7 @@ name: Build and Deploy to GitHub Pages
 
 on:
   push:
-    branches: ['main']
+    branches: ['main', 'master']
   workflow_dispatch:
 
 permissions:
@@ -25,18 +25,28 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
 
       - name: Install dependencies
-        run: npm install
+        run: npm install --legacy-peer-deps
 
-      - name: Build static studio
-        run: npm run build
+      - name: Build single-file site for GitHub Pages
+        run: |
+          npm run build
+          node scripts/build-single-html.mjs
+          rm -rf gh-pages-out
+          mkdir -p gh-pages-out
+          cp standalone/index.html gh-pages-out/index.html
+          cp public/icon.svg gh-pages-out/icon.svg
+          cp public/apple-touch-icon.png gh-pages-out/apple-touch-icon.png
+          cp public/pwa-192x192.png gh-pages-out/pwa-192x192.png
+          cp public/pwa-512x512.png gh-pages-out/pwa-512x512.png
+          cp public/pwa-maskable-512x512.png gh-pages-out/pwa-maskable-512x512.png
+          touch gh-pages-out/.nojekyll
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./dist
+          path: ./gh-pages-out
 
   deploy:
     environment:
