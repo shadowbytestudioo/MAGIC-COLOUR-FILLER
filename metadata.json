@@ -1,0 +1,6 @@
+{
+  "name": "Magic Colour Filler",
+  "description": "A digital colouring studio with flood-fill canvas tools, photo-to-line-art conversion, personalised Name Art, custom drawing, AI line-art generation, local IndexedDB saving, and Adsterra-ready monetization.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
